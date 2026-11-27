@@ -26,6 +26,14 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+// Render (and most PaaS hosts) sit the app behind a reverse proxy - without
+// this, req.ip is the proxy's address for every request (not the real
+// client), which would make the forgot-password rate limiter useless (or
+// worse, express-rate-limit refuses to start at all once it sees
+// X-Forwarded-For with trust proxy unset, to prevent trivial IP spoofing).
+// '1' trusts exactly one hop, matching a single load balancer/proxy in front.
+app.set('trust proxy', 1);
+
 app.use(helmet());
 // SITE_ORIGIN restricts CORS to the deployed frontend in production; with
 // it unset (local dev) all origins are allowed, same as before.

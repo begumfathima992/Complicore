@@ -4,6 +4,8 @@ export const authApi = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   me: () => api.get('/auth/me'),
   changePassword: (currentPassword, newPassword) => api.post('/auth/change-password', { currentPassword, newPassword }),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
+  resetPassword: (token, newPassword) => api.post('/auth/reset-password', { token, newPassword }),
 };
 
 export const companiesApi = {
@@ -20,6 +22,7 @@ export const usersApi = {
   update: (id, data) => api.patch(`/users/${id}`, data),
   deactivate: (id) => api.patch(`/users/${id}/deactivate`, {}),
   reactivate: (id) => api.patch(`/users/${id}/reactivate`, {}),
+  sendResetLink: (id) => api.post(`/users/${id}/send-reset-link`, {}),
 };
 
 export const dashboardApi = {

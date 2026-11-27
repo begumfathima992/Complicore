@@ -5,6 +5,7 @@ const { canManageRole } = require('../services/permissionService');
 const { generateTempPassword } = require('../utils/generatePassword');
 const { recordAudit, actorContextFrom } = require('../services/auditService');
 const { ROLES } = require('../config/permissions');
+const { issueAndSendResetLink } = require('../services/passwordResetService');
 
 // Safety note: `{ ...(await scopeToChildWhere(scope)), id: X }` was the
 // exact shape of the cross-employee IDOR bug found earlier (scope's own
@@ -243,4 +244,39 @@ async function setActive(req, res, isActive) {
 const deactivateUser = (req, res) => setActive(req, res, false);
 const reactivateUser = (req, res) => setActive(req, res, true);
 
-module.exports = { listUsers, getUser, createUser, updateUser, deactivateUser, reactivateUser };
+/**
+ * Super Admin only, enforced here explicitly - not just by hiding the
+ * button in UsersPage.jsx. The route below also gates on FEATURES.USERS,
+ * which Employer Admin/HR Manager hold too (so they can still manage
+ * accounts generally), but this specific action requires the stricter
+ * check regardless of what that broader gate would otherwise allow.
+ * Never sets or exposes the new password itself - only triggers the same
+ * emailed reset-link flow a user would trigger themselves.
+ */
+async function sendResetLink(req, res) {
+  if (req.user.role !== 'SUPER_ADMIN') {
+    throw new AppError('Only Super Admin can send a password reset link', 403);
+  }
+
+  const where = { ...(await scopeToChildWhere(req.accessScope)), id: req.params.id };
+  const user = await User.findOne({ where, include: Role });
+  if (!user) throw new AppError('User not found or not accessible', 404);
+
+  await issueAndSendResetLink(user);
+
+  if (user.companyId) {
+    await recordAudit({
+      entityType: 'User',
+      entityId: user.id,
+      action: 'update',
+      fieldName: 'passwordResetRequested',
+      newValue: 'sent by admin',
+      ...actorContextFrom(req),
+      companyId: user.companyId,
+    });
+  }
+
+  res.json({ message: `Reset link sent to ${user.email}.` });
+}
+
+module.exports = { listUsers, getUser, createUser, updateUser, deactivateUser, reactivateUser, sendResetLink };

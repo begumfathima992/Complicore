@@ -34,6 +34,7 @@ export default function UsersPage() {
   const [createdCredential, setCreatedCredential] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [resetLinkMessage, setResetLinkMessage] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ roleKey: '', employeeId: '' });
 
@@ -74,6 +75,21 @@ export default function UsersPage() {
       reload();
     } catch (err) {
       setActionError(err instanceof ApiError ? err : new Error('Action failed'));
+    }
+  };
+
+  // Separate from act() above since this doesn't change the row (no
+  // reload needed) and has its own success message to show, rather than
+  // just silently succeeding - the admin never sees or sets a password,
+  // so confirming the email actually went out is the only feedback they get.
+  const sendResetLink = async (row) => {
+    setActionError(null);
+    setResetLinkMessage(null);
+    try {
+      const res = await usersApi.sendResetLink(row.id);
+      setResetLinkMessage(res.message);
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err : new Error('Failed to send reset link'));
     }
   };
 
@@ -181,6 +197,13 @@ export default function UsersPage() {
                 Reactivate
               </button>
             )}
+            {/* Client-side gate for UX only - the backend enforces Super
+                Admin again itself, regardless of this button's visibility. */}
+            {isSuperAdmin && (
+              <button type="button" className="btn btn-small btn-secondary" onClick={() => sendResetLink(row)}>
+                Send reset link
+              </button>
+            )}
           </div>
         );
       },
@@ -255,6 +278,7 @@ export default function UsersPage() {
 
       <div className="section-title">Users</div>
       <ErrorBanner error={actionError} />
+      <SuccessBanner message={resetLinkMessage} />
       {loading && <Loading />}
       <ErrorBanner error={error} />
       {data && <DataTable columns={columns} rows={data.users} emptyLabel="No users found." />}

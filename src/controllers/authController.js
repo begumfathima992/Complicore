@@ -1,6 +1,8 @@
 const { User, Role } = require('../models');
 const AppError = require('../utils/AppError');
 const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../utils/jwt');
+const { issueAndSendResetLink, findValidToken } = require('../services/passwordResetService');
+const { recordAudit } = require('../services/auditService');
 
 async function login(req, res) {
   const { email, password } = req.body;
@@ -79,4 +81,69 @@ async function changePassword(req, res) {
   res.json({ message: 'Password updated.' });
 }
 
-module.exports = { login, refresh, me, changePassword };
+/**
+ * Always returns the same response whether or not the email belongs to an
+ * account, and swallows an email-send failure the same way - no
+ * observable difference reveals which case occurred (no account
+ * enumeration). Rate-limited per IP and per email - see routes/authRoutes.js.
+ */
+async function forgotPassword(req, res) {
+  const { email } = req.body;
+  if (!email) throw new AppError('email is required', 400);
+
+  const user = await User.findOne({ where: { email: email.trim().toLowerCase() } });
+
+  if (user && user.isActive) {
+    try {
+      await issueAndSendResetLink(user);
+    } catch (err) {
+      // Never surfaced to the caller - see the comment above.
+      console.error('[forgot-password] failed to send reset email:', err.message);
+    }
+  }
+
+  res.json({ message: 'If an account exists for that email, a password reset link has been sent.' });
+}
+
+async function resetPassword(req, res) {
+  const { token, newPassword } = req.body;
+  if (!token || !newPassword) throw new AppError('token and newPassword are required', 400);
+  if (newPassword.length < 8) throw new AppError('newPassword must be at least 8 characters', 400);
+
+  const record = await findValidToken(token);
+  if (!record) throw new AppError('This reset link is invalid or has expired. Request a new one.', 400);
+
+  const user = await User.findByPk(record.userId, { include: Role });
+  if (!user || !user.isActive) throw new AppError('This reset link is invalid or has expired. Request a new one.', 400);
+
+  user.passwordHash = newPassword; // re-hashed by the model's beforeUpdate hook
+  // Every access/refresh token already issued embeds the current
+  // tokenVersion (see utils/jwt.js) and is checked against it on every
+  // request (middleware/authenticate.js, authController.refresh) - bumping
+  // it here logs out every existing session, not just refresh tokens.
+  user.tokenVersion += 1;
+  await user.save();
+
+  record.usedAt = new Date();
+  await record.save();
+
+  // Super Admin accounts have no companyId of their own (see
+  // userController.js) - AuditLog.companyId is required, so skip rather
+  // than fail the whole reset for that one edge case.
+  if (user.companyId) {
+    await recordAudit({
+      entityType: 'User',
+      entityId: user.id,
+      action: 'update',
+      fieldName: 'passwordReset',
+      newValue: 'reset via emailed link',
+      performedByUserId: user.id,
+      performedByRoleKey: user.Role.key,
+      companyId: user.companyId,
+    });
+  }
+
+  res.json({ message: 'Password updated. Please log in with your new password.' });
+}
+
+module.exports = { login, refresh, me, changePassword, forgotPassword, resetPassword };

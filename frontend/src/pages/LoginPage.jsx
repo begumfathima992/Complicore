@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
 import { ApiError } from '../api/client';
@@ -66,6 +66,12 @@ export default function LoginPage() {
         <button type="submit" className="btn btn-block" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+
+        <p style={{ textAlign: 'center', marginTop: 14 }}>
+          <Link to="/forgot-password" style={{ fontSize: 13 }}>
+            Forgot password?
+          </Link>
+        </p>
       </form>
     </div>
   );

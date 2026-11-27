@@ -18,6 +18,7 @@ const Absence = require('./Absence');
 const RolePermissionRestriction = require('./RolePermissionRestriction');
 const AuditLog = require('./AuditLog');
 const SentExpiryAlert = require('./SentExpiryAlert');
+const PasswordResetToken = require('./PasswordResetToken');
 const AttendanceRecord = require('./AttendanceRecord');
 const EmployeeContractHistory = require('./EmployeeContractHistory');
 const VisaRecord = require('./VisaRecord');
@@ -145,6 +146,10 @@ HolidayRequest.belongsTo(Employee, { foreignKey: 'employeeId' });
 HolidayRequest.belongsTo(User, { as: 'managerReviewedBy', foreignKey: 'managerReviewedByUserId' });
 HolidayRequest.belongsTo(User, { as: 'hrConfirmedBy', foreignKey: 'hrConfirmedByUserId' });
 
+// --- Password reset -----------------------------------------------------------
+User.hasMany(PasswordResetToken, { foreignKey: 'userId', onDelete: 'CASCADE' });
+PasswordResetToken.belongsTo(User, { foreignKey: 'userId' });
+
 // --- Absence management -----------------------------------------------------
 Employee.hasMany(Absence, { foreignKey: 'employeeId', onDelete: 'CASCADE' });
 Absence.belongsTo(Employee, { foreignKey: 'employeeId' });
@@ -218,6 +223,7 @@ module.exports = {
   RolePermissionRestriction,
   AuditLog,
   SentExpiryAlert,
+  PasswordResetToken,
   AttendanceRecord,
   EmployeeContractHistory,
   VisaRecord,
