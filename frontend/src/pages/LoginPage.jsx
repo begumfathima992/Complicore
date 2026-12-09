@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
-    const dest = location.state?.from || '/';
+    const dest = location.state?.from || '/dashboard';
     return <Navigate to={dest} replace />;
   }
 
@@ -24,7 +24,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate(location.state?.from || '/', { replace: true });
+      navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err : new Error('Login failed'));
     } finally {

@@ -23,10 +23,25 @@ import AuditLogPage from './pages/AuditLogPage';
 import CompaniesPage from './pages/CompaniesPage';
 import UsersPage from './pages/UsersPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
+import HomePage from './marketing/pages/HomePage';
+import FeaturesPage from './marketing/pages/FeaturesPage';
+import PricingPage from './marketing/pages/PricingPage';
+import AboutPage from './marketing/pages/AboutPage';
+import ContactPage from './marketing/pages/ContactPage';
+import PrivacyPage from './marketing/pages/PrivacyPage';
+import TermsPage from './marketing/pages/TermsPage';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/features" element={<FeaturesPage />} />
+      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -38,7 +53,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<DashboardPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/employees" element={<EmployeesListPage />} />
         <Route path="/employees/new" element={<EmployeeCreatePage />} />
         <Route path="/employees/:id" element={<EmployeeDetailPage />} />

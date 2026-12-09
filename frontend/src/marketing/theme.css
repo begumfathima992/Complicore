@@ -1,0 +1,46 @@
+/* Marketing site design tokens - the single source of truth for colour,
+   loaded only by marketing.css (which only MarketingLayout.jsx imports).
+   Nothing here is global: every consumer lives under the .marketing-site
+   wrapper class, so the rest of the app never sees these variables. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+.marketing-site {
+  /* Primary (slate grey) */
+  --mkt-primary: #515b6b;
+  --mkt-primary-dark: #3e4652;
+
+  /* Accent (bisque) */
+  --mkt-accent: #ffe4c4;
+  --mkt-accent-hover: #ffd7a8;
+  --mkt-accent-tint: #fff7ee;
+
+  /* Neutrals */
+  --mkt-white: #ffffff;
+  --mkt-bg: #fafaf9;
+  --mkt-bg-alt: #fff7ee;
+  --mkt-border: #e7e5e4;
+
+  /* Text */
+  --mkt-heading: #2b313a;
+  --mkt-body: #5b6472;
+  --mkt-slate-light: #8a93a1;
+  --mkt-on-dark: #f9fafb;
+  --mkt-on-dark-muted: #b7bec8;
+
+  /* Elevation */
+  --mkt-shadow-sm: 0 1px 2px rgba(43, 49, 58, 0.06);
+  --mkt-shadow-md: 0 4px 16px rgba(43, 49, 58, 0.08);
+  --mkt-shadow-lg: 0 16px 40px rgba(43, 49, 58, 0.14);
+
+  /* Layout */
+  --mkt-radius: 14px;
+  --mkt-radius-sm: 10px;
+  --mkt-max-width: 1200px;
+  --mkt-section-pad: 112px;
+}
+
+@media (max-width: 860px) {
+  .marketing-site {
+    --mkt-section-pad: 64px;
+  }
+}

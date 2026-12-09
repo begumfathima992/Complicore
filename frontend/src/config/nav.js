@@ -9,7 +9,7 @@ const MANAGER_UP = ['SUPER_ADMIN', 'EMPLOYER_ADMIN', 'HR_MANAGER', 'MANAGER'];
 const HR_UP = ['SUPER_ADMIN', 'EMPLOYER_ADMIN', 'HR_MANAGER'];
 
 export const NAV_ITEMS = [
-  { path: '/', label: 'Dashboard', roles: MANAGER_UP },
+  { path: '/dashboard', label: 'Dashboard', roles: MANAGER_UP },
   { path: '/employees', label: 'Employees', roles: ALL_ROLES },
   { path: '/right-to-work', label: 'Right to Work', roles: MANAGER_UP },
   { path: '/documents', label: 'Documents', roles: ALL_ROLES },
